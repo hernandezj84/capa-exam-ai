@@ -1,0 +1,30 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: hello-parallel-
+spec:
+  entrypoint: whalesay
+  templates:
+    - name: whalesay
+      steps:
+        - - name: hello-world-1
+            templateRef:
+              name: sample-template-mod
+              template: hello-world-mod
+            arguments:
+              parameters: [{name: msg, value: "Hello 1"}]
+
+          - name: hello-world-1p
+            templateRef:
+              name: sample-template-mod
+              template: hello-world-mod
+            arguments:
+              parameters: [{name: msg, value: "Hello 1"}]
+
+        - - name: hello-world-2
+            templateRef:
+              name: sample-template-mod
+              template: hello-world-mod
+            arguments:
+              parameters: [{name: msg, value: "Hello 2"}]

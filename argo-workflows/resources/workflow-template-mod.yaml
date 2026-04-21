@@ -1,0 +1,15 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: sample-template-mod
+spec:
+  templates:
+    - name: hello-world-mod
+      inputs:
+        parameters:
+          - name: msg
+      container:
+        image: misaogura/whalesay:latest
+        command: [cowsay]
+        args: ["{{inputs.parameters.msg}}"]

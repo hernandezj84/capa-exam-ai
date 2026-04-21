@@ -1,0 +1,16 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: sample-template
+spec:
+  templates:
+    - name: hello-world
+      inputs:
+        parameters:
+          - name: msg
+            value: "Hello World!"
+      container:
+        image: misaogura/whalesay:latest
+        command: [cowsay]
+        args: ["{{inputs.parameters.msg}}"]

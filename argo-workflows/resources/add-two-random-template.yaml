@@ -1,0 +1,21 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: random-template
+spec:
+  templates:
+    - name: random
+      script:
+        image: python:3.11
+        command: [python]
+        source: |
+          import random
+          i = random.randint(1, 100)
+          with open('/tmp/random.txt', 'w') as file_buffer:
+              file_buffer.write(str(i))
+      outputs:
+        parameters:
+          - name: random_int
+            valueFrom:
+              path: /tmp/random.txt

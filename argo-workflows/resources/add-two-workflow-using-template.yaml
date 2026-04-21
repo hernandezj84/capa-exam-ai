@@ -1,0 +1,46 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  name: add-two-with-template
+  namespace: argo
+spec:
+  entrypoint: add-two
+  templates:
+    - name: add-two
+      steps:
+        - - name: integer1
+            templateRef:
+              name: random-template
+              template: random
+        - - name: integer2
+            templateRef:
+              name: random-template
+              template: random
+        - - name: result
+            template: result
+            arguments:
+              parameters:
+                - name: integer1
+                  value: "{{steps.integer1.outputs.parameters.random_int}}"
+                - name: integer2
+                  value: "{{steps.integer2.outputs.parameters.random_int}}"
+    - name: result
+      inputs:
+        parameters:
+          - name: integer1
+          - name: integer2
+      script:
+        image: python:3.11
+        command: [python]
+        source: |
+          int1 = int("{{inputs.parameters.integer1}}")
+          int2 = int("{{inputs.parameters.integer2}}")
+          result = int1 + int2
+          with open('/tmp/result.txt', 'w') as file_buffer:
+              file_buffer.write(str(result))
+      outputs:
+        parameters:
+          - name: result
+            valueFrom:
+              path: /tmp/result.txt

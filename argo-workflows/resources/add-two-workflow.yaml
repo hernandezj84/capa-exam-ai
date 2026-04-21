@@ -1,0 +1,72 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  name: add-two
+  namespace: argo
+spec:
+  entrypoint: add-two
+  templates:
+    - name: add-two
+      steps:
+        - - name: integer1
+            template: integer1
+        - - name: integer2
+            template: integer2
+        - - name: result
+            template: result
+            arguments:
+              parameters:
+                - name: integer1
+                  value: "{{steps.integer1.outputs.parameters.integer1}}"
+                - name: integer2
+                  value: "{{steps.integer2.outputs.parameters.integer2}}"
+
+    - name: integer1
+      script:
+        image: python:3.11
+        command: [python]
+        source: |
+          import random
+          i = random.randint(1, 100)
+          with open('/tmp/random.txt', 'w') as file_buffer:
+              file_buffer.write(str(i))
+      outputs:
+        parameters:
+          - name: integer1
+            valueFrom:
+              path: /tmp/random.txt
+
+    - name: integer2
+      script:
+        image: python:3.11
+        command: [python]
+        source: |
+          import random
+          i = random.randint(1, 100)
+          with open('/tmp/random.txt', 'w') as file_buffer:
+              file_buffer.write(str(i))
+      outputs:
+        parameters:
+          - name: integer2
+            valueFrom:
+              path: /tmp/random.txt
+    - name: result
+      inputs:
+        parameters:
+          - name: integer1
+          - name: integer2
+      script:
+        image: python:3.11
+        command: [python]
+        source: |
+          int1 = int("{{inputs.parameters.integer1}}")
+          int2 = int("{{inputs.parameters.integer2}}")
+          result = int1 + int2
+          with open('/tmp/result.txt', 'w') as file_buffer:
+              file_buffer.write(str(result))
+      outputs:
+        parameters:
+          - name: result
+            valueFrom:
+              path: /tmp/result.txt
